@@ -38,7 +38,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:600}input[type=checkbo
 #booking.away{position:absolute;left:-9999px;top:0;width:100%;visibility:hidden}
 #booking .card{background:#fff;color:#333;overflow-x:auto}
 body.booking #view{display:none}
-.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 60%;border-radius:14px}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
 </style>
 </head>
 <body>
@@ -57,7 +57,7 @@ body.booking #view{display:none}
 const NEWS = [["Welcome to the Zeta app","Sample announcement: studio news goes here."]];
 const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>Sunday, January 31<br>11am – 2pm"]];
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Mini Lyra","Aerial Pole","Inversions"];
-const PHOTOS = {"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"]};  // main photo and description for each apparatus
+const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 29%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"]};  // main photo, description, and optional crop position for each apparatus
 const SKILLS = {};  // e.g. "Silks|1": [["Skill name","video link"]]
 const list=(g,l)=>SKILLS[g+"|"+l]||[["Skill 1",""],["Skill 2",""]];
 
@@ -71,7 +71,7 @@ const box=(k,label,off)=>`<label><input type="checkbox" data-check="${k}" ${chec
 const pages={
 home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`,
 skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}">`:"")+(lvl?[lvl]:[]).map(l=>`<h2>${gear}, level ${l}</h2>`+list(gear,l).map((s,i)=>{const k=gear+"|"+l+"|"+i;return `<div class="card"><div class="video">${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">Watch video</a>`:"Video coming soon"}</div><h3>${s[0]}</h3><div class="row">${box(k+"|me","I’ve done it")}${box(k+"|ok","Instructor approved",!coach)}</div></div>`}).join("")).join("")+
+`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 60%"}">`:"")+(lvl?[lvl]:[]).map(l=>`<h2>${gear}, level ${l}</h2>`+list(gear,l).map((s,i)=>{const k=gear+"|"+l+"|"+i;return `<div class="card"><div class="video">${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">Watch video</a>`:"Video coming soon"}</div><h3>${s[0]}</h3><div class="row">${box(k+"|me","I’ve done it")}${box(k+"|ok","Instructor approved",!coach)}</div></div>`}).join("")).join("")+
 `<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`,
 book:()=>""};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
