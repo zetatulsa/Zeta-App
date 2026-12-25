@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeta Aerial Arts &amp; Fitness</title>
 <meta name="claude:search" content="Prototype studio app for Zeta Aerial Arts & Fitness. It has a bulletin board, a skills page sorted by apparatus and level with self and instructor check marks and a booking tab. It is styled in the studio’s logo, wine red and pink.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="icon" href="images/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Zeta Aerial">
+<meta name="theme-color" content="#f6cfda">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f6cfda;--card:#fff;--ink:#3a2028;--soft:#73555e;--silk:#9e4456;--plum:#9e4456;--line:#d89fb0;--on:#fff}
@@ -40,6 +45,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:600}input[type=checkbo
 body.booking #view{display:none}
 .photo{display:block;width:100%;max-width:440px;margin:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
 .skill{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}.skill:last-child{padding-bottom:0}.skill b{font-weight:600}.skill a{color:var(--silk);margin-left:6px}.skill .row{gap:6px 14px;margin-top:6px}.skill input{margin:0;flex:none}.skill label{gap:6px;font-weight:400;font-size:.95rem;color:var(--soft)}
+.welcome{margin-top:20px}.info h3{margin-top:14px;font-size:1rem}.info h3:first-child{margin-top:0}.info a{color:var(--silk)}#progress{margin-bottom:14px}#progress p{margin:0 0 4px;font-weight:600}
 </style>
 </head>
 <body>
@@ -57,6 +63,19 @@ body.booking #view{display:none}
 // EDIT HERE
 const NEWS = [["Welcome to the Zeta app!","Book classes, track your skills, and see what’s coming up at the studio, all in one place. Our first event is Galentine’s Petals & Poses on January 31. Grab your friends and save your spot!"]];
 const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>Sunday, January 31<br>11am – 2pm"]];
+const INSTRUCTOR_MODE = false;  // true shows the "Preview instructor mode" button
+const NEW_HERE = ["New here?","Welcome! See what’s on the schedule and book your first class."];
+// Studio info on the Home page. Anything left as "" stays hidden.
+const INFO = {
+  "Location": "Tulsa, Oklahoma",
+  "Phone": "",
+  "Email": "",
+  "Instagram": "",  // full link
+  "Facebook": "",   // full link
+  "What to wear": "",
+  "Cancellation policy": "",
+  "Safety": "",
+};
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Aerial Pole","Inversions"];
 const NO_LEVELS = ["Inversions"];  // no level menu; list their skills below as "Inversions|0"
 const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 25%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 15%"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"],"Inversions":["images/inversions.jpg","Person in a handstand with legs split and knees bent"]};  // main photo, description and optional crop position for each apparatus; all show at the same size
@@ -117,8 +136,16 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let name=load("zeta-name",""), checks=load("zeta-checks",{}), gear="Silks", lvl=0, coach=false;
 const view=document.getElementById("view");
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p>${c==="event"?`<p><a class="btn" href="#book">Book now</a></p>`:""}</div>`).join("");
+const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p>${c.includes("event")?`<p><a class="btn" href="#book">Book now</a></p>`:""}</div>`).join("");
 const box=(k,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
+const link=(k,v)=>{const h=k==="Phone"?"tel:"+v.replace(/[^+\d]/g,""):k==="Email"?"mailto:"+v:/^https?:/.test(v)?v:"";
+  return h?`<a href="${esc(h)}">${esc(/^https?:/.test(v)?"Visit our "+k:v)}</a>`:esc(v)};
+const info=()=>{const a=Object.entries(INFO).filter(x=>x[1]);
+  return a.length?`<h2>Studio info</h2><div class="card info">${a.map(([k,v])=>`<h3>${esc(k)}</h3><p>${link(k,v)}</p>`).join("")}</div>`:""};
+const doneCount=()=>{const all=Object.entries(SKILLS[gear+"|"+lvl]||{}).flatMap(([t,a])=>a.map(s=>[gear,lvl,t,[].concat(s)[0],"me"].join("|")));
+  return [all.filter(k=>checks[k]).length,all.length]};
+function progress(){const el=document.getElementById("progress");if(!el)return;const [n,of]=doneCount();
+  el.innerHTML=of?`<p>${n===of?`All ${of} skills done. Amazing work!`:`${n} of ${of} skills done`}</p><progress max="${of}" value="${n}" aria-label="Skills done"></progress>`:""}
 function skillList(){
   const sections=SKILLS[gear+"|"+lvl];
   if(!sections)return `<div class="card"><p>Coming soon</p></div>`;
@@ -127,18 +154,18 @@ function skillList(){
     return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}<div class="row">${box(k+"|me","I’ve done it",false,skill)}${box(k+"|ok","Instructor approved",!coach,skill)}</div></div>`}).join("")+`</div>`).join("");
 }
 const pages={
-home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`,
+home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+cards([NEW_HERE],"event welcome")+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`+info(),
 skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2>`+skillList():NO_LEVELS.includes(gear)?"<p></p>"+skillList():"")+
-`<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`,
+(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?"<p></p>"+skillList():"")+
+(INSTRUCTOR_MODE?`<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`:""),
 book:()=>""};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
-function render(){const p=page();view.innerHTML=pages[p]();
+function render(){const p=page();view.innerHTML=pages[p]();progress();
 document.body.classList.toggle("booking",p==="book");document.getElementById("booking").classList.toggle("away",p!=="book");
 document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));}
 view.addEventListener("submit",e=>{e.preventDefault();name=document.getElementById("nm").value.trim();save("zeta-name",name);render()});
 view.addEventListener("click",e=>{const d=e.target.dataset;if(d.gear){gear=d.gear;lvl=0}else if(d.coach)coach=!coach;else if(d.rename)name="";else return;render()});
-view.addEventListener("change",e=>{if(e.target.id==="lvl"){lvl=+e.target.value;render();return}const k=e.target.dataset.check;if(k){checks[k]=e.target.checked;save("zeta-checks",checks)}});
+view.addEventListener("change",e=>{if(e.target.id==="lvl"){lvl=+e.target.value;render();return}const k=e.target.dataset.check;if(k){checks[k]=e.target.checked;save("zeta-checks",checks);progress()}});
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 render();
 </script>
