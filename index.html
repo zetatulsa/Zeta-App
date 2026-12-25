@@ -64,17 +64,23 @@ body.booking #view{display:none}
 const NEWS = [["Welcome to the Zeta app!","Book classes, track your skills, and see what’s coming up at the studio, all in one place. Our first event is Galentine’s Petals & Poses on January 31. Grab your friends and save your spot!"]];
 const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>Sunday, January 31<br>11am – 2pm"]];
 const INSTRUCTOR_MODE = false;  // true shows the "Preview instructor mode" button
-const NEW_HERE = ["New here?","Welcome! See what’s on the schedule and book your first class."];
+const NEW_HERE = ["New here?","Welcome! No experience needed. Not sure which apparatus to try? Start with our Aerial Intro Offer."];
 // Studio info on the Home page. Anything left as "" stays hidden.
 const INFO = {
-  "Location": "Tulsa, Oklahoma",
+  "Address": "1640 E 3rd St Unit A, Tulsa, OK 74120",
   "Phone": "",
-  "Email": "",
-  "Instagram": "",  // full link
+  "Email": "zetatulsa@gmail.com",
+  "Website": "https://www.zetaaerialfitness.com",  // full link
+  "Instagram": "https://www.instagram.com/zetaaerialfitness/",  // full link
   "Facebook": "",   // full link
-  "What to wear": "",
-  "Cancellation policy": "",
-  "Safety": "",
+  "What to wear": "Tighter fitting athletic wear, with long pants and a shirt that covers your sides. Classes are barefoot. No loose jewelry, zippers, long acrylic nails, or anything that can snag the fabrics.",
+  "What to bring": "Water. You’re also welcome to bring a towel and yoga mat. All equipment is provided.",
+  "New students": "Arrive at least 10 minutes early to check in. Everyone signs a waiver each year, and a parent or legal guardian must sign for anyone under 18.",
+  "Ages": "9 and up",
+  "Late arrivals": "If you’re more than 10 minutes late, you can’t join the class and your credit won’t be refunded.",
+  "Cancellations and no-shows": "Cancel at least 12 hours before class to get your credit back. No-shows aren’t credited.",
+  "Safety": "Always use a crash pad when practicing at height or inverted, whatever your experience level.",
+  "All policies": "https://www.zetaaerialfitness.com/policies",
 };
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Aerial Pole","Inversions"];
 const NO_LEVELS = ["Inversions"];  // no level menu; list their skills below as "Inversions|0"
@@ -138,8 +144,9 @@ const view=document.getElementById("view");
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p>${c.includes("event")?`<p><a class="btn" href="#book">Book now</a></p>`:""}</div>`).join("");
 const box=(k,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
-const link=(k,v)=>{const h=k==="Phone"?"tel:"+v.replace(/[^+\d]/g,""):k==="Email"?"mailto:"+v:/^https?:/.test(v)?v:"";
-  return h?`<a href="${esc(h)}">${esc(/^https?:/.test(v)?"Visit our "+k:v)}</a>`:esc(v)};
+const LINK_TEXT={Website:"zetaaerialfitness.com",Instagram:"@zetaaerialfitness",Facebook:"Visit our Facebook","All policies":"Read our full FAQ and policies"};
+const link=(k,v)=>{const h=k==="Phone"?"tel:"+v.replace(/[^+\d]/g,""):k==="Email"?"mailto:"+v:k==="Address"?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Zeta Aerial Arts & Fitness, "+v):/^https?:/.test(v)?v:"";
+  return h?`<a href="${esc(h)}"${/^http/.test(h)?` target="_blank" rel="noopener"`:""}>${esc(/^https?:/.test(v)?(LINK_TEXT[k]||v):v)}</a>`:esc(v)};
 const info=()=>{const a=Object.entries(INFO).filter(x=>x[1]);
   return a.length?`<h2>Studio info</h2><div class="card info">${a.map(([k,v])=>`<h3>${esc(k)}</h3><p>${link(k,v)}</p>`).join("")}</div>`:""};
 const doneCount=()=>{const all=Object.entries(SKILLS[gear+"|"+lvl]||{}).flatMap(([t,a])=>a.map(s=>[gear,lvl,t,[].concat(s)[0],"me"].join("|")));
