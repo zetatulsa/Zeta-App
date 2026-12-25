@@ -38,7 +38,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:600}input[type=checkbo
 #booking.away{position:absolute;left:-9999px;top:0;width:100%;visibility:hidden}
 #booking .card{background:#fff;color:#333;overflow-x:auto}
 body.booking #view{display:none}
-.photo{display:block;width:100%;object-fit:cover;border-radius:14px}
+.photo{display:block;width:100%;max-width:440px;margin:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
 .skill{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}.skill:last-child{padding-bottom:0}.skill b{font-weight:600}.skill a{color:var(--silk);margin-left:6px}.skill .row{gap:6px 14px;margin-top:6px}.skill input{margin:0;flex:none}.skill label{gap:6px;font-weight:400;font-size:.95rem;color:var(--soft)}
 </style>
 </head>
@@ -58,7 +58,7 @@ body.booking #view{display:none}
 const NEWS = [["Welcome to the Zeta app!","Book classes, track your skills, and see what’s coming up at the studio, all in one place. Our first event is Galentine’s Petals & Poses on January 31. Grab your friends and save your spot!"]];
 const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>Sunday, January 31<br>11am – 2pm"]];
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Mini Lyra","Aerial Pole","Inversions"];
-const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 29%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop","50% 50%","1/1"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 50%","auto"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"]};  // main photo, description, optional crop position and optional shape ("auto" shows the whole photo) for each apparatus
+const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 25%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 15%"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"]};  // main photo, description and optional crop position for each apparatus; all show at the same size
 // Skills for each apparatus and level, grouped by section.
 // To add a video, change "Skill name" to ["Skill name","video link"].
 // Renaming a skill or section clears its saved check marks.
@@ -128,7 +128,7 @@ function skillList(){
 const pages={
 home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`,
 skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 60%"};aspect-ratio:${PHOTOS[gear][3]||"4/3"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2>`+skillList():"")+
+`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2>`+skillList():"")+
 `<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`,
 book:()=>""};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
