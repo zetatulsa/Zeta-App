@@ -39,6 +39,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:600}input[type=checkbo
 #booking .card{background:#fff;color:#333;overflow-x:auto}
 body.booking #view{display:none}
 .photo{display:block;width:100%;object-fit:cover;border-radius:14px}
+.skill{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}.skill:last-child{padding-bottom:0}.skill b{font-weight:600}.skill a{color:var(--silk);margin-left:6px}.skill .row{gap:6px 14px;margin-top:6px}.skill input{margin:0;flex:none}.skill label{gap:6px;font-weight:400;font-size:.95rem;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -58,8 +59,57 @@ const NEWS = [["Welcome to the Zeta app!","Book classes, track your skills, and 
 const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>Sunday, January 31<br>11am – 2pm"]];
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Mini Lyra","Aerial Pole","Inversions"];
 const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 29%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop","50% 50%","1/1"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 50%","auto"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"]};  // main photo, description, optional crop position and optional shape ("auto" shows the whole photo) for each apparatus
-const SKILLS = {};  // e.g. "Silks|1": [["Skill name","video link"]]
-const list=(g,l)=>SKILLS[g+"|"+l]||[["Skill 1",""],["Skill 2",""]];
+// Skills for each apparatus and level, grouped by section.
+// To add a video, change "Skill name" to ["Skill name","video link"].
+// Renaming a skill or section clears its saved check marks.
+const SKILLS = {
+"Silks|1": {
+  "Footlock": ["Figure 8 & Dancer In Air", "Back Sail", "Side Tilt", "Candy Cane", "Flip Grip to Arabesque", "Front Arch & Back Arch"],
+  "Climbs": ["French x3 both sides", "Russian x3 both sides", "Ladysit x2 both sides"],
+  "Split Pole Footlock": ["Double Dancer Footlocks In Air", "Zig Zag", "Split Roll Up", "King Dancer", "Unicorn", "Marionette Split/Stag"],
+  "Strength": ["10 rows", "10 upright ab tucks", "10 plank ab tucks", "10 shoulder shrugs", "10 second straight and bent arm hold", "Hipkey in air"],
+  "Inversions": ["Candlestick", "Stag", "Crochet legs", "Birdsnest", "Upright and inverted tuck", "Dolphin", "Split"],
+},
+"Silks|2": {
+  "Closed Fabric": ["Same side bent arm/leg invert", "Opposite side bent arm/leg invert", "Knee tangle", "Vertical Split", "Cactus", "Flamenco or Back Spin to Arabesque"],
+  "Climbs": ["Ladysit", "Sous Sous", "Russian Twist", "Spinning French", "Russian Layout"],
+  "Split Fabric": ["Bent arm/leg straddle invert", "One Belay entry", "Two Crossback entries", "Fallen Angel drop", "Single Footlock Slack Split", "Waist Loop Split to Teardrop"],
+  "Strength": ["1 pull up", "1 skin the cat", "Straight leg hipkey", "2 btb same side invert", "20 second straight and bent arm hold"],
+  "Hip Key": ["Hip Key Scorpion", "Footlock to Hip Key", "Russian to Hip Key", "Hip Key Secretary", "Hip Key Layout in Armpit"],
+},
+"Silks|3": {
+  "Closed Fabric": ["Double Catchers split & scorpion", "Windmill & Hands Free", "Catchers and One Shot to S-Wrap", "Flamenco to S-Wrap", "Single and Double ankle hang", "French Twist to Corset"],
+  "Climbs": ["Same/Opposite Side Straight Leg Invert", "Bicycle", "Crochet", "Split Fabric Knee Climb", "Can Can", "Knee Cross Climb"],
+  "Split Fabric": ["Knee lock", "Looped splits/stag", "Fancy Feet to cross back", "Creature/Double Knee Tangle", "Pointed single ankle hang", "Knee Cross to Belay & Ankle Hang"],
+  "Strength": ["3 straight leg hipkeys", "3 btb bent arm straight leg inverts", "1 straight arm invert", "3 pull-ups", "30 second straight and bent arm hold", "Clean lines and transitions"],
+  "Balances and Drops": ["Front Balance & Split Lever", "Back Balance to Flag", "Single Star", "Back dive", "Triple Belay"],
+},
+"Lyra|1": {
+  "Bottom Bar": ["Front & Side Amazon", "Star", "Wineglass", "Man in the Moon and Variations", "Gazelle", "Coffin", "Angel", "Mermaid (inside/outside)", "Arabesque", "Cradle (Single and Double)", "Hip Hang", "Diving Bird", "Double Knee Hang", "Stag Seat", "Peter Pan", "Candlestick"],
+  "Top Bar": ["Double Hocks", "Scarab Forward and Backwards", "Skirt"],
+  "Strength": ["5 Rows", "5 Hanging Knee Tucks", "10 second hang from top bar", "10 leg raises under the bar", "4 Frog Leg Switches", "2 Delilah knee switches"],
+  "Balances, Mounts, & Rolls": ["Front balance", "Back balance", "Delilah Mount", "Straddle Mount Negative", "Cradle Roll Down"],
+},
+"Sling|1": {
+  "Entrances and Wraps": ["Single Knee Hook", "Double Knee Hook", "Pullover", "Backpack", "Diaper and Catchers Wrap", "Single and Double Crochet"],
+  "Shapes": ["Mini & Maxi Skirt, Dolphin (open sling)", "Cupid to Single Knee Hang", "Back Balance and Attitude BB", "Crochet to Stag", "Mermaid & Angel", "Coffin to Manta Ray", "Arabesque Shapes to Hip Key"],
+  "Strength": ["10 second bent and straight arm hang", "5 Rows", "5 rock and rolls", "5 tuck to pike", "5 Straddle Half Lowers"],
+  "Standing": ["Pentagon", "Candy Cane", "Arabesque Split Pole", "Side Tilt", "Front Arch & Back Arch"],
+  "Rolls & Drop Progressions": ["Mini Skirt Drop", "Shoulder Rolls to Flamenco", "Dive Roll", "Infinity Rolls", "Single Diaper Pop Out"],
+},
+"Lollipop|1": {
+  "Mounts & Grips": ["Delilah", "Step Up Delilah", "Reverse/Open Delilah", "Baseball Grip", "Forearm/Bracket Grip"],
+  "Pole": ["Wrist Seat, Regular and Elbow Grip", "Star Gazer", "Air Walk (Elbow Grip/Pistol Grip)", "Martini", "Stag Spin (Heel Hook)", "Jasmine"],
+  "Hoop": ["Mermaid & Angel", "Amazon (Front & Side)", "Man In The Moon", "Wineglass", "Martini/Sloth", "Hip Hang (& Pole Push)", "Stag Seat", "Peter Pan", "Birdie", "Star On & In The Bar", "Crescent (Foot on Pole)", "Secretary", "Hip Hang Roll Up"],
+  "Strength": ["10 Delilah Rows", "5 Knee Tucks from Bracket Grip", "5 Delilah Knee Switches", "5 Second Elbow Hang"],
+},
+"Lollipop|2": {
+  "Mounts & Grips": ["Shoulder Mount", "Reiko Mount", "Twisted Grip", "Split Grip", "Forearm/Bracket Grip Straddle/Pike/Single Leg", "Pole Climb Mount"],
+  "Pole": ["Wrist Seat to Reverse Delilah", "Phoenix", "Air Walk (Twisted Grip & Split)", "Ballerina", "Superman", "Butterfly", "Remi Seat", "Jade Split", "Cross Knee Release", "Jasmine"],
+  "Hoop": ["Beauty Roll & Reverse", "Back Balance (Foot Hook, Banana, Booty Tooch)", "Burlesque Body", "Snake Roll", "Armpit Hang (Straddle/Split)", "Double Hocks", "Scarab & Reverse Scarab", "Amazon Trapped Split", "Walking Man", "Candlestick", "Shoulderstand", "Around the World to Hip Hang"],
+  "Strength": ["10 Delilah Rows", "10 Knee Tucks from Forearm Grip", "5 Delilah Knee Switches", "3 Fan Kicks Each Side"],
+},
+};
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -67,11 +117,18 @@ let name=load("zeta-name",""), checks=load("zeta-checks",{}), gear="Silks", lvl=
 const view=document.getElementById("view");
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p>${c==="event"?`<p><a class="btn" href="#book">Book now</a></p>`:""}</div>`).join("");
-const box=(k,label,off)=>`<label><input type="checkbox" data-check="${k}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
+const box=(k,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
+function skillList(){
+  const sections=SKILLS[gear+"|"+lvl];
+  if(!sections)return `<div class="card"><p>Coming soon</p></div>`;
+  return Object.entries(sections).map(([title,skills])=>`<div class="card"><h3>${esc(title)}</h3>`+skills.map(s=>{
+    const [skill,video]=[].concat(s), k=[gear,lvl,title,skill].join("|");
+    return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}<div class="row">${box(k+"|me","I’ve done it",false,skill)}${box(k+"|ok","Instructor approved",!coach,skill)}</div></div>`}).join("")+`</div>`).join("");
+}
 const pages={
 home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`,
 skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 60%"};aspect-ratio:${PHOTOS[gear][3]||"4/3"}">`:"")+(lvl?[lvl]:[]).map(l=>`<h2>${gear}, level ${l}</h2>`+list(gear,l).map((s,i)=>{const k=gear+"|"+l+"|"+i;return `<div class="card"><div class="video">${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">Watch video</a>`:"Video coming soon"}</div><h3>${s[0]}</h3><div class="row">${box(k+"|me","I’ve done it")}${box(k+"|ok","Instructor approved",!coach)}</div></div>`}).join("")).join("")+
+`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${[1,2,3].map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 60%"};aspect-ratio:${PHOTOS[gear][3]||"4/3"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2>`+skillList():"")+
 `<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`,
 book:()=>""};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
