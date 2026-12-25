@@ -19,7 +19,7 @@ h1{margin:0}h2{margin:24px 0 10px}
 main,header div,nav div{max-width:620px;margin:auto}
 main{padding:0 16px 100px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.card p{margin:4px 0;color:var(--soft)}
+.card p{margin:4px 0;color:var(--soft)}.card p .btn{margin-top:6px}
 .event{border-left:6px solid var(--silk);border-radius:4px 14px 14px 4px}
 button,select,.btn{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid var(--line);border-radius:99px;padding:9px 16px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
 [aria-pressed="true"],.btn{background:var(--silk);color:var(--on);border-color:var(--silk)}
@@ -54,7 +54,7 @@ body.booking #view{display:none}
 <script>
 // EDIT HERE
 const NEWS = [["Welcome to the Zeta app","Sample announcement: studio news goes here."]];
-const EVENTS = [["Student showcase","Sample event, date to be announced"],["Open gym","Sample event, date to be announced"]];
+const EVENTS = [["Galentine’s Petals & Poses","Photoshoot and bouquet making<br>11am – 2pm"]];
 const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Mini Lyra","Inversions"];
 const SKILLS = {};  // e.g. "Silks|1": [["Skill name","video link"]]
 const list=(g,l)=>SKILLS[g+"|"+l]||[["Skill 1",""],["Skill 2",""]];
@@ -64,7 +64,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let name=load("zeta-name",""), checks=load("zeta-checks",{}), gear="Silks", lvl=0, coach=false;
 const view=document.getElementById("view");
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("");
+const cards=(a,c)=>a.map(x=>`<div class="card ${c}"><h3>${x[0]}</h3><p>${x[1]}</p>${c==="event"?`<p><a class="btn" href="#book">Book now</a></p>`:""}</div>`).join("");
 const box=(k,label,off)=>`<label><input type="checkbox" data-check="${k}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
 const pages={
 home:()=>(name?`<h2>Hi, ${esc(name)}!</h2><button data-rename="1">Change name</button>`:`<h2>Hi there! What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`)+`<h2>Upcoming events</h2>${cards(EVENTS,"event")}<h2>Announcements</h2>${cards(NEWS,"")}`,
