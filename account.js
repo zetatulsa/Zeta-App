@@ -57,8 +57,9 @@ function importOldChecks(uid) {
   if (Object.keys(done).length) setDoc(doc(db, "progress", uid), { done }).catch(() => save("zeta-imported", false));
 }
 
+// "on" is true for a check mark, or a number of seconds for a longest hold.
 const change = (path, field, uid, key, on) =>
-  setDoc(doc(db, path, uid), { [field]: { [key]: on ? true : deleteField() } }, { merge: true });
+  setDoc(doc(db, path, uid), { [field]: { [key]: on || deleteField() } }, { merge: true });
 
 window.zeta = {
   async signUp(name, email, password) {
@@ -105,7 +106,7 @@ window.zeta = {
     end(stopViewing);
     const watch = (path, field) => stopViewing.push(onSnapshot(doc(db, path, student.uid), s => {
       student[field] = s.data()?.[field] || {};
-      if (viewing === student) syncBoxes();
+      if (viewing === student) studentChanged();
     }, () => {}));
     watch("progress", "done"); watch("approvals", "ok");
   },

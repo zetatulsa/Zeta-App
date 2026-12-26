@@ -59,6 +59,8 @@ input[type=email],input[type=password],input[type=search]{font:inherit;padding:9
 .people{display:grid;gap:10px}.people button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px;font-weight:400;overflow-wrap:anywhere}.people button[hidden]{display:none}.people span{color:var(--soft)}.people em{font-style:normal;font-weight:600;color:var(--silk)}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600}
 nav a{padding:8px 2px}
+.gap{margin-top:16px}.hold{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.hold p{margin:0;color:var(--ink)}.hold form{margin-top:8px;flex-wrap:nowrap}.hold .btn{margin:0}.hold button{padding:9px 12px;white-space:nowrap}.hold .note:not(:empty){margin-top:8px;font-weight:600}
+input[type=number]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;width:100%;max-width:130px}
 </style>
 </head>
 <body>
@@ -101,6 +103,8 @@ const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Aerial Pole","Inversion
 const NO_LEVELS = ["Loops","Inversions"];  // no level menu; list their skills below as "Inversions|0"
 const LEVELS = {"Lollipop":[1,2],"Aerial Pole":[1,2]};  // apparatuses not listed here have levels 1, 2 and 3
 const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 25%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 15%"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"],"Inversions":["images/inversions.jpg","Person in a handstand with legs split and knees bent"]};  // main photo, description and optional crop position for each apparatus; all show at the same size
+// Sections where students can record their longest hold, once they check off a shape.
+const TIMED = ["Inversions|0|Handstands","Inversions|0|Forearm Stand"];
 // Skills for each apparatus and level, grouped by section.
 // To add a video, change "Skill name" to ["Skill name","video link"].
 // Renaming a skill or section clears its saved check marks.
@@ -151,6 +155,11 @@ const SKILLS = {
   "Hoop": ["Beauty Roll & Reverse", "Back Balance (Foot Hook, Banana, Booty Tooch)", "Burlesque Body", "Snake Roll", "Armpit Hang (Straddle/Split)", "Double Hocks", "Scarab & Reverse Scarab", "Amazon Trapped Split", "Walking Man", "Candlestick", "Shoulderstand", "Around the World to Hip Hang"],
   "Strength": ["10 Delilah Rows", "10 Knee Tucks from Forearm Grip", "5 Delilah Knee Switches", "3 Fan Kicks Each Side"],
 },
+"Inversions|0": {
+  "Handstands": ["Straight Line", "Straddle", "Split", "Stag", "Fang", "Scorpion"],
+  "Forearm Stand": ["Split", "Stag", "Fang", "Scorpion"],
+  "Fun Shapes": ["Headstand", "Shoulder Stand"],
+},
 };
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -165,6 +174,12 @@ const news=()=>NEWS.map(([title,text])=>`<div class="card"><h3>${esc(title)}</h3
 const box=(k,type,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" data-type="${type}" ${marks(type)[k]?"checked":""} ${off?"disabled":""}>${esc(label)}</label>`;
 const marks=type=>(viewing||acct)[type];
 const allSkills=()=>Object.entries(SKILLS).flatMap(([id,sections])=>Object.entries(sections).flatMap(([t,a])=>a.map(s=>[id,t,[].concat(s)[0]].join("|"))));
+const best=k=>+marks("done")["time|"+k]||0;
+const duration=t=>t<60?t+" sec":Math.floor(t/60)+" min"+(t%60?" "+t%60+" sec":"");
+const hold=(k,skill)=>TIMED.includes(k.split("|").slice(0,3).join("|"))?`<div class="hold" data-hold="${esc(k)}" hidden><p>Longest hold: <b class="best"></b></p>${viewing?"":`<form class="row" data-form="hold"><input type="number" inputmode="numeric" min="1" max="3600" step="1" required placeholder="Seconds" aria-label="${esc("New hold time in seconds: "+skill)}"><button class="btn">Save time</button><button type="button" data-do="cleartime">Clear</button></form><p class="note" role="status"></p>`}</div>`:"";
+function syncHolds(){document.querySelectorAll("[data-hold]").forEach(el=>{const t=best(el.dataset.hold);
+  el.hidden=viewing?!t:!marks("done")[el.dataset.hold];el.querySelector(".best").textContent=t?duration(t):"not timed yet";
+  const c=el.querySelector("[data-do=cleartime]");if(c)c.hidden=!t})}
 const count=m=>allSkills().filter(k=>m[k]).length;
 const toReview=p=>allSkills().filter(k=>p.done[k]&&!p.ok[k]);
 const LINK_TEXT={Website:"zetaaerialfitness.com",Instagram:"@zetaaerialfitness",Facebook:"Visit our Facebook","All policies":"Read our full FAQ and policies"};
@@ -183,7 +198,7 @@ function skillList(){
   if(!sections)return `<div class="card"><p>Coming soon</p></div>`;
   return Object.entries(sections).map(([title,skills])=>`<div class="card"><h3>${esc(title)}</h3>`+skills.map(s=>{
     const [skill,video]=[].concat(s), k=[gear,lvl,title,skill].join("|");
-    return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}${viewing||acct.user?`<div class="row">${box(k,"done",viewing?"Student’s done it":"I’ve done it",!!viewing,skill)}${box(k,"ok","Instructor approved",!viewing,skill)}</div>`:""}</div>`}).join("")+`</div>`).join("");
+    return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}${viewing||acct.user?`<div class="row">${box(k,"done",viewing?"Student’s done it":"I’ve done it",!!viewing,skill)}${box(k,"ok","Instructor approved",!viewing,skill)}</div>${hold(k,skill)}`:""}</div>`}).join("")+`</div>`).join("");
 }
 const field=(id,label,type,auto,extra="")=>`<label class="field" for="${id}">${label}<input id="${id}" type="${type}" autocomplete="${auto}" required ${extra}></label>`;
 const adult=`<label><input type="checkbox" id="adult" required>I’m 18 or older</label>`;
@@ -210,9 +225,12 @@ async function showStudents(){
     return `<button data-student="${i}"><b>${esc(s.name)}</b><span>${esc(s.email)}</span><span>${count(s.done)} done, ${count(s.ok)} approved</span>${n?`<em>${n} to review</em>`:""}</button>`}).join("")}</div>`:`<div class="card"><p>No students have signed up yet.</p></div>`;
 }
 function studentBanner(){const wait=toReview(viewing);
-  return `<h2>${esc(viewing.name)}</h2><p><button data-do="back">Back to all students</button></p><div class="card"><h3>To review (${wait.length})</h3>${wait.length?wait.map(k=>{const [g,l,,skill]=k.split("|");
-    return `<div class="skill"><b>${esc(skill)}</b> <span class="where">${esc(g)}${+l?", level "+l:""}</span><div class="row">${box(k,"ok","Instructor approved",false,skill)}</div></div>`}).join(""):"<p>Nothing is waiting for approval.</p>"}</div><h2>All skills</h2>`}
-function syncBoxes(){document.querySelectorAll("[data-check]").forEach(b=>{b.checked=!!marks(b.dataset.type)[b.dataset.check]});progress()}
+  return `<h2>${esc(viewing.name)}</h2><p><button data-do="back">Back to all students</button></p><div class="card" id="review"><h3>To review (${wait.length})</h3>${wait.length?wait.map(k=>{const [g,l,section,skill]=k.split("|");
+    return `<div class="skill"><b>${esc(skill)}</b> <span class="where">${esc(g)}${+l?" "+l:""}, ${esc(section)}</span><div class="row">${box(k,"ok","Instructor approved",false,skill)}</div></div>`}).join(""):"<p>Nothing is waiting for approval.</p>"}</div><h2>All skills</h2>`}
+function syncBoxes(){document.querySelectorAll("[data-check]").forEach(b=>{b.checked=!!marks(b.dataset.type)[b.dataset.check]});syncHolds();progress()}
+// Redraw when a student checks off something new; otherwise leave the page as it is.
+function studentChanged(){const shown=new Set([...document.querySelectorAll("#review [data-check]")].map(b=>b.dataset.check));
+  if(document.getElementById("review")&&toReview(viewing).some(k=>!shown.has(k)))render();else syncBoxes()}
 function accountChanged(){if(acct.user)form="login";document.getElementById("acctnav").textContent=acct.instructor?"Students":acct.user?"Account":"Log in";render()}
 const ERRORS={"auth/invalid-credential":"That email or password isn’t right.","auth/wrong-password":"That password isn’t right.","auth/user-not-found":"That email or password isn’t right.","auth/email-already-in-use":"There’s already an account with that email. Try logging in.","auth/invalid-email":"Check the email address and try again.","auth/weak-password":"Choose a longer password.","auth/password-does-not-meet-requirements":"Choose a stronger password.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"Couldn’t connect. Check your internet and try again."};
 const say=t=>{const m=document.getElementById("msg");if(m)m.textContent=t};
@@ -228,14 +246,18 @@ home:()=>`<section class="hero"><img src="images/studio.jpg" alt="The Zeta studi
 `<div class="card welcome"><img src="images/front-desk.jpg" alt="The Zeta front desk"><div><h3>${NEW_HERE[0]}</h3><p>${NEW_HERE[1]}</p><a class="btn" href="#book">Book now</a></div></div>`+
 (NEWS.length?`<h2>Announcements</h2>${news()}`:"")+info(),
 skills:()=>(viewing?studentBanner():`<h2>Skills</h2>${acct.ready&&!acct.user?`<div class="card"><p>Log in to check off skills and see what your instructor has approved.</p><a class="btn" href="#account">Log in or sign up</a></div>`:""}`)+`<div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${(LEVELS[gear]||[1,2,3]).map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?"<p></p>"+skillList():""),
+(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${(LEVELS[gear]||[1,2,3]).map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?`<div id="progress" class="gap"></div>`+skillList():""),
 book:()=>"",
 account:()=>accountPage()};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
-function render(){const p=page();view.innerHTML=pages[p]();progress();
+function render(){const p=page();view.innerHTML=pages[p]();syncHolds();progress();
 document.body.classList.toggle("booking",p==="book");document.getElementById("booking").classList.toggle("away",p!=="book");
 document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
 if(p==="account"&&acct.instructor)showStudents();}
+function toast(){const t=document.getElementById("toast");t.textContent="That didn’t save. Check your connection and try again.";t.hidden=false;setTimeout(()=>{t.hidden=true},5000)}
+function saveTime(el,k,t,note){const id="time|"+k,old=best(k),set=v=>{if(v)acct.done[id]=v;else delete acct.done[id];syncHolds()};
+  set(t);el.querySelector(".note").textContent=note;
+  zeta.setDone(id,t).catch(()=>{set(old);el.querySelector(".note").textContent="";toast()})}
 view.addEventListener("submit",e=>{e.preventDefault();
   const v=id=>e.target.querySelector("#"+id)?.value.trim(), pw=()=>e.target.querySelector("#password").value, b=e.target.querySelector("button");
   const what=e.target.dataset.form;
@@ -244,11 +266,15 @@ view.addEventListener("submit",e=>{e.preventDefault();
   if(what==="reset")attempt(()=>zeta.resetPassword(v("email")),b,"If that email has an account, a reset link is on its way. Check your spam folder too.");
   if(what==="finish")attempt(()=>zeta.finishSignUp(v("name")),b);
   if(what==="rename"&&v("name"))attempt(()=>zeta.rename(v("name")),b,"Name saved.");
+  if(what==="hold"){const el=e.target.closest("[data-hold]"),k=el.dataset.hold,i=e.target.querySelector("input"),t=Math.round(+i.value),old=best(k);
+    if(old&&t<=old){el.querySelector(".note").textContent=`Nice work! Your best is still ${duration(old)}.`;i.value="";return}
+    saveTime(el,k,t,old?`New best! You beat ${duration(old)}.`:"First time saved!");i.value=""}
   if(what==="delete")attempt(()=>zeta.deleteAccount(pw()),b)});
 view.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.gear){gear=d.gear;lvl=0;render()}
   if(d.show){form=d.show;render()}
   if(d.student){viewing=students[d.student];gear="Silks";lvl=0;zeta.watchStudent(viewing);location.hash="skills"}
+  if(d.do==="cleartime"){const el=b.closest("[data-hold]");saveTime(el,el.dataset.hold,0,"Time cleared.")}
   if(d.do==="back")location.hash="account";
   if(d.do==="logout")attempt(()=>zeta.logOut(),b);
   if(d.do==="resend")attempt(()=>zeta.sendVerification(),b,"Sent. Check your email.");
@@ -259,7 +285,7 @@ view.addEventListener("change",e=>{if(e.target.id==="lvl"){lvl=+e.target.value;r
   const {check:k,type}=e.target.dataset;if(!k)return;const on=e.target.checked, mine=marks(type);
   if(on)mine[k]=true;else delete mine[k];syncBoxes();
   (type==="ok"?zeta.setApproved(viewing.uid,k,on):zeta.setDone(k,on)).catch(()=>{if(on)delete mine[k];else mine[k]=true;syncBoxes();
-    const t=document.getElementById("toast");t.textContent="That didn’t save. Check your connection and try again.";t.hidden=false;setTimeout(()=>{t.hidden=true},5000)})});
+    toast()})});
 addEventListener("hashchange",()=>{if(viewing&&page()!=="skills"){viewing=null;zeta.stopWatching()}render();scrollTo(0,0)});
 render();
 </script>
