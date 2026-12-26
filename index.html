@@ -50,7 +50,7 @@ body.booking #view{display:none}
 .event{padding:0;overflow:hidden}.event img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 100%}.event div{padding:16px}.event h3{font-size:1.4rem}.event .when{color:var(--silk);font-weight:600}.event .btn,.welcome .btn{margin-top:8px}
 .welcome{display:grid;grid-template-columns:36% 1fr;padding:0;overflow:hidden;margin-top:24px}.welcome img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.welcome{position:relative}.welcome img{width:36%}.welcome div{grid-column:2;padding:16px}
 .info p{margin:8px 0}.info a{color:var(--silk)}.info details{border-bottom:1px solid var(--line)}.info summary{font-weight:600;padding:12px 0;cursor:pointer}.info details p{margin:0 0 14px}.info .all{margin:14px 0 2px}.rename{margin-top:24px}
-.review{margin-top:24px;text-align:center;padding:22px 16px;background:#9e4456;border-color:#9e4456;color:#fff}.review h3{font-size:1.4rem}.review p{color:#fff}.review .btn{margin-top:10px;background:#fff;color:#9e4456;border-color:#fff}
+.review{margin-top:24px;text-align:center;padding:22px 16px;background:#9e4456;border-color:#9e4456;color:#fff}.review h3{font-size:1.6rem}.stars{color:#ffd27a;font-size:2rem;line-height:1.2;letter-spacing:4px;margin-bottom:6px}.review p{color:#fff}.review .btn{margin-top:10px;background:#fff;color:#9e4456;border-color:#fff}
 @media(min-width:652px){.hero{margin:10px 0 0;border-radius:14px}}#progress{margin-bottom:14px}#progress p{margin:0 0 4px;font-weight:600}
 </style>
 </head>
@@ -175,8 +175,9 @@ function skillList(){
 const pages={
 home:()=>`<section class="hero"><img src="images/studio.jpg" alt="The Zeta studio, with lollipop lyras, silks and slings hanging over a wood floor"><div>${name?`<p>Hi, ${esc(name)}!</p>`:""}<h2>Take flight at Zeta</h2><a class="btn" href="#book">Book a class</a></div></section>`+
 (EVENTS.length?`<h2>Upcoming events</h2>${events()}`:"")+
+(REVIEW_URL?`<div class="card review"><div class="stars" aria-hidden="true">★★★★★</div><h3>Love flying with us?</h3><p>Share your experience and help new students find Zeta.</p><a class="btn" href="${REVIEW_URL}" target="_blank" rel="noopener">Leave a Google review</a></div>`:"")+
 `<div class="card welcome"><img src="images/front-desk.jpg" alt="The Zeta front desk"><div><h3>${NEW_HERE[0]}</h3><p>${NEW_HERE[1]}</p><a class="btn" href="#book">Book now</a></div></div>`+
-(NEWS.length?`<h2>Announcements</h2>${news()}`:"")+(REVIEW_URL?`<div class="card review"><h3>Love flying with us?</h3><p>Share your experience and help new students find Zeta.</p><a class="btn" href="${REVIEW_URL}" target="_blank" rel="noopener">Leave a Google review</a></div>`:"")+info()+
+(NEWS.length?`<h2>Announcements</h2>${news()}`:"")+info()+
 (name?`<p class="rename"><button data-rename="1">Change name</button></p>`:`<h2>What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`),
 skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
 (NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${(LEVELS[gear]||[1,2,3]).map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?"<p></p>"+skillList():"")+
