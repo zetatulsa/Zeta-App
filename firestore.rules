@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isInstructor() {
+      return request.auth != null
+        && request.auth.token.email == 'zetatulsa@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function goodName(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 80;
+    }
+
+    // Name and email. Students see only their own.
+    match /students/{uid} {
+      allow read: if isMe(uid) || isInstructor();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'adult', 'createdAt'])
+        && goodName(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.adult == true
+        && request.resource.data.createdAt == request.time;
+      allow update: if isMe(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && goodName(request.resource.data);
+      allow delete: if isMe(uid);
+    }
+
+    // "I've done it" boxes. Only the student can change these.
+    match /progress/{uid} {
+      allow read: if isMe(uid) || isInstructor();
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['done'])
+        && request.resource.data.done is map
+        && request.resource.data.done.size() <= 1000;
+      allow delete: if isMe(uid);
+    }
+
+    // "Instructor approved" boxes. Only the instructor can change these.
+    match /approvals/{uid} {
+      allow read: if isMe(uid) || isInstructor();
+      allow create, update: if isInstructor()
+        && request.resource.data.keys().hasOnly(['ok'])
+        && request.resource.data.ok is map;
+      allow delete: if isMe(uid) || isInstructor();
+    }
+  }
+}
