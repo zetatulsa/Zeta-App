@@ -59,8 +59,8 @@ input[type=email],input[type=password],input[type=search]{font:inherit;padding:9
 .people{display:grid;gap:10px}.people button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px;font-weight:400;overflow-wrap:anywhere}.people button[hidden]{display:none}.people span{color:var(--soft)}.people em{font-style:normal;font-weight:600;color:var(--silk)}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600}
 nav a{padding:8px 2px}
-.gap{margin-top:16px}.hold{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.hold p{margin:0;color:var(--ink)}.hold form{margin-top:8px;flex-wrap:nowrap}.hold .btn{margin:0}.hold button{padding:9px 12px;white-space:nowrap}.hold .note:not(:empty){margin-top:8px;font-weight:600}
-input[type=number]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;width:100%;max-width:130px}
+.gap{margin-top:16px}.hold{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.hold p{margin:0;color:var(--ink)}.skill .hold form{margin-top:8px;flex-wrap:nowrap;gap:8px}.hold .btn{margin:0}.hold button{padding:9px 12px;white-space:nowrap}.hold .note:not(:empty){margin-top:8px;font-weight:600}
+input[type=number]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;width:0;flex:1 1 0;max-width:130px}
 </style>
 </head>
 <body>
@@ -176,7 +176,7 @@ const marks=type=>(viewing||acct)[type];
 const allSkills=()=>Object.entries(SKILLS).flatMap(([id,sections])=>Object.entries(sections).flatMap(([t,a])=>a.map(s=>[id,t,[].concat(s)[0]].join("|"))));
 const best=k=>+marks("done")["time|"+k]||0;
 const duration=t=>t<60?t+" sec":Math.floor(t/60)+" min"+(t%60?" "+t%60+" sec":"");
-const hold=(k,skill)=>TIMED.includes(k.split("|").slice(0,3).join("|"))?`<div class="hold" data-hold="${esc(k)}" hidden><p>Longest hold: <b class="best"></b></p>${viewing?"":`<form class="row" data-form="hold"><input type="number" inputmode="numeric" min="1" max="3600" step="1" required placeholder="Seconds" aria-label="${esc("New hold time in seconds: "+skill)}"><button class="btn">Save time</button><button type="button" data-do="cleartime">Clear</button></form><p class="note" role="status"></p>`}</div>`:"";
+const hold=(k,skill)=>TIMED.includes(k.split("|").slice(0,3).join("|"))?`<div class="hold" data-hold="${esc(k)}" hidden><p>Longest hold: <b class="best"></b></p>${viewing?"":`<form class="row" data-form="hold"><input type="number" inputmode="numeric" min="1" max="3600" step="1" required placeholder="Sec" aria-label="${esc("New hold time in seconds: "+skill)}"><button class="btn">Save time</button><button type="button" data-do="cleartime">Clear</button></form><p class="note" role="status"></p>`}</div>`:"";
 function syncHolds(){document.querySelectorAll("[data-hold]").forEach(el=>{const t=best(el.dataset.hold);
   el.hidden=viewing?!t:!marks("done")[el.dataset.hold];el.querySelector(".best").textContent=t?duration(t):"not timed yet";
   const c=el.querySelector("[data-do=cleartime]");if(c)c.hidden=!t})}
