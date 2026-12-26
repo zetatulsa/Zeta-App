@@ -32,7 +32,7 @@ button,select,.btn{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid
 .video a{color:#fff}
 progress{width:100%;height:14px;accent-color:var(--silk)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-nav div{display:grid;grid-template-columns:repeat(3,1fr)}
+nav div{display:grid;grid-template-columns:repeat(4,1fr)}
 nav a{text-align:center;color:var(--soft);text-decoration:none;font-weight:600;padding:8px;border-radius:99px}
 nav a[aria-current]{background:var(--silk);color:var(--on)}
 input[type=text]{font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;flex:1}
@@ -52,6 +52,14 @@ body.booking #view{display:none}
 .info p{margin:8px 0}.info a{color:var(--silk)}.info details{border-bottom:1px solid var(--line)}.info summary{font-weight:600;padding:12px 0;cursor:pointer}.info details p{margin:0 0 14px}.info .all{margin:14px 0 2px}.rename{margin-top:24px}
 .review{margin-top:24px;text-align:center;padding:22px 16px;background:#9e4456;border-color:#9e4456;color:#fff}.review h3{font-size:1.6rem}.stars{color:#ffd27a;font-size:2rem;line-height:1.2;letter-spacing:4px;margin-bottom:6px}.review p{color:#fff}.review .btn{margin-top:10px;background:#fff;color:#9e4456;border-color:#fff}
 @media(min-width:652px){.hero{margin:10px 0 0;border-radius:14px}}#progress{margin-bottom:14px}#progress p{margin:0 0 4px;font-weight:600}
+input[type=email],input[type=password],input[type=search]{font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;width:100%}
+.stack{display:grid;gap:14px;justify-items:start}.stack p{margin:0}.field{display:grid;gap:4px;width:100%;margin-bottom:10px}.stack .field{margin:0}.field input{width:100%;font-weight:400}#msg:empty{display:none}#msg{color:var(--ink);font-weight:600}
+.info .stack{margin-bottom:16px}.where{color:var(--soft)}.card .btn{margin-top:6px}
+.people{display:grid;gap:10px}.people button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px;font-weight:400;overflow-wrap:anywhere}.people button[hidden]{display:none}.people span{color:var(--soft)}.people em{font-style:normal;font-weight:600;color:var(--silk)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600}
+nav a{padding:8px 2px}
+.gap{margin-top:16px}.hold{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.hold p{margin:0;color:var(--ink)}.skill .hold form{margin-top:8px;flex-wrap:nowrap;gap:8px}.hold .btn{margin:0}.hold button{padding:9px 12px;white-space:nowrap}.hold .note:not(:empty){margin-top:8px;font-weight:600}
+input[type=number]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);min-width:0;width:0;flex:1 1 0;max-width:130px}
 </style>
 </head>
 <body>
@@ -64,13 +72,13 @@ body.booking #view{display:none}
 <!-- End Vagaro booking widget -->
 <p id="bookfail" role="status" hidden>The booking calendar couldn’t load here. Use the button below instead.</p>
 </div><p><a class="btn" href="https://www.vagaro.com/zetaaerialartsandfitness/services" target="_blank" rel="noopener">Open on Vagaro</a></p></section>
-<nav><div><a href="#home">Home</a><a href="#skills">Skills</a><a href="#book">Book</a></div></nav>
+<nav><div><a href="#home">Home</a><a href="#skills">Skills</a><a href="#book">Book</a><a href="#account" id="acctnav">Log in</a></div></nav>
+<p id="toast" role="alert" hidden></p>
 <script>
 // EDIT HERE
 const NEWS = [["Welcome to the Zeta app!","Book classes, track your skills, and see what’s coming up at the studio, all in one place. Our first event is Galentine’s Petals & Poses on January 31. Grab your friends and save your spot!"]];
 // Each event: name, date and time, short description, photo, photo description. Leave the photo as "" if you don't have one.
 const EVENTS = [["Galentine’s Petals & Poses","Sunday, January 31, 11am – 2pm","Photoshoot and bouquet making","images/galentines.jpg","Aerialist in a sling in front of a pink curtain covered in heart balloons"]];
-const INSTRUCTOR_MODE = false;  // true shows the "Preview instructor mode" button
 const REVIEW_URL = "https://g.page/r/CQLAhwhsplCBEAE/review";  // Google review link; "" hides the section
 const NEW_HERE = ["New here?","Welcome! No experience needed. Not sure which apparatus to try? Start with our Aerial Intro Offer."];
 // Studio info on the Home page. Anything left as "" stays hidden.
@@ -94,6 +102,8 @@ const GEAR = ["Silks","Lyra","Sling","Lollipop","Loops","Aerial Pole","Inversion
 const NO_LEVELS = ["Loops","Inversions"];  // no level menu; list their skills below as "Inversions|0"
 const LEVELS = {"Lollipop":[1,2],"Aerial Pole":[1,2]};  // apparatuses not listed here have levels 1, 2 and 3
 const PHOTOS = {"Silks":["images/silks.jpg","Aerialist in a split between two silks, one arm holding on overhead","50% 25%"],"Sling":["images/sling.jpg","Aerialist in a colorful bodysuit doing a backbend in an aerial sling"],"Lyra":["images/lyra.jpg","Aerialist in a deep backbend over a lyra hoop"],"Lollipop":["images/lollipop.jpg","Aerialist posing in the hoop of a pink lollipop pole","50% 15%"],"Aerial Pole":["images/aerial-pole.jpg","Aerialist holding a horizontal pose on an aerial pole with one arm outstretched"],"Inversions":["images/inversions.jpg","Person in a handstand with legs split and knees bent"]};  // main photo, description and optional crop position for each apparatus; all show at the same size
+// Sections where students can record their longest hold, once they check off a shape.
+const TIMED = ["Inversions|0|Handstands","Inversions|0|Forearm Stand"];
 // Skills for each apparatus and level, grouped by section.
 // To add a video, change "Skill name" to ["Skill name","video link"].
 // Renaming a skill or section clears its saved check marks.
@@ -144,16 +154,33 @@ const SKILLS = {
   "Hoop": ["Beauty Roll & Reverse", "Back Balance (Foot Hook, Banana, Booty Tooch)", "Burlesque Body", "Snake Roll", "Armpit Hang (Straddle/Split)", "Double Hocks", "Scarab & Reverse Scarab", "Amazon Trapped Split", "Walking Man", "Candlestick", "Shoulderstand", "Around the World to Hip Hang"],
   "Strength": ["10 Delilah Rows", "10 Knee Tucks from Forearm Grip", "5 Delilah Knee Switches", "3 Fan Kicks Each Side"],
 },
+"Inversions|0": {
+  "Handstands": ["Straight Line", "Straddle", "Split", "Stag", "Fang", "Scorpion"],
+  "Forearm Stand": ["Split", "Stag", "Fang", "Scorpion"],
+  "Fun Shapes": ["Headstand", "Shoulder Stand"],
+},
 };
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let name=load("zeta-name",""), checks=load("zeta-checks",{}), gear="Silks", lvl=0, coach=false;
+let gear="Silks", lvl=0, viewing=null, form="login", students=null;
+// Filled in by account.js. done and ok hold skill check marks, keyed by "Apparatus|level|section|skill".
+const acct={ready:false,user:null,profile:undefined,instructor:false,unverified:false,problem:false,signingUp:false,done:{},ok:{}};
 const view=document.getElementById("view");
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const events=()=>EVENTS.map(([title,when,text,photo,alt])=>`<div class="card event">${photo?`<img src="${photo}" alt="${esc(alt||"")}">`:""}<div><h3>${esc(title)}</h3><p class="when">${esc(when)}</p><p>${esc(text)}</p><a class="btn" href="#book">Book now</a></div></div>`).join("");
 const news=()=>NEWS.map(([title,text])=>`<div class="card"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join("");
-const box=(k,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" ${checks[k]?"checked":""} ${off?"disabled":""}>${label}</label>`;
+const box=(k,type,label,off,skill)=>`<label><input type="checkbox" aria-label="${esc(label+": "+skill)}" data-check="${esc(k)}" data-type="${type}" ${marks(type)[k]?"checked":""} ${off?"disabled":""}>${esc(label)}</label>`;
+const marks=type=>(viewing||acct)[type];
+const allSkills=()=>Object.entries(SKILLS).flatMap(([id,sections])=>Object.entries(sections).flatMap(([t,a])=>a.map(s=>[id,t,[].concat(s)[0]].join("|"))));
+const best=k=>+marks("done")["time|"+k]||0;
+const duration=t=>t<60?t+" sec":Math.floor(t/60)+" min"+(t%60?" "+t%60+" sec":"");
+const hold=(k,skill)=>TIMED.includes(k.split("|").slice(0,3).join("|"))?`<div class="hold" data-hold="${esc(k)}" hidden><p>Longest hold: <b class="best"></b></p>${viewing?"":`<form class="row" data-form="hold"><input type="number" inputmode="numeric" min="1" max="3600" step="1" required placeholder="Sec" aria-label="${esc("New hold time in seconds: "+skill)}"><button class="btn">Save time</button><button type="button" data-do="cleartime">Clear</button></form><p class="note" role="status"></p>`}</div>`:"";
+function syncHolds(){document.querySelectorAll("[data-hold]").forEach(el=>{const t=best(el.dataset.hold);
+  el.hidden=viewing?!t:!marks("done")[el.dataset.hold];el.querySelector(".best").textContent=t?duration(t):"not timed yet";
+  const c=el.querySelector("[data-do=cleartime]");if(c)c.hidden=!t})}
+const count=m=>allSkills().filter(k=>m[k]).length;
+const toReview=p=>allSkills().filter(k=>p.done[k]&&!p.ok[k]);
 const LINK_TEXT={Website:"zetaaerialfitness.com",Instagram:"@zetaaerialfitness",Facebook:"Visit our Facebook","All policies":"Read our full FAQ and policies"};
 const link=(k,v)=>{const h=k==="Phone"?"tel:"+v.replace(/[^+\d]/g,""):k==="Email"?"mailto:"+v:k==="Address"?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Zeta Aerial Arts & Fitness, "+v):/^https?:/.test(v)?v:"";
   return h?`<a href="${esc(h)}"${/^http/.test(h)?` target="_blank" rel="noopener"`:""}>${esc(/^https?:/.test(v)?(LINK_TEXT[k]||v):v)}</a>`:esc(v)};
@@ -161,37 +188,106 @@ const CONTACT=["Address","Phone","Email","Website","Instagram","Facebook"];
 const info=()=>{const a=Object.entries(INFO).filter(x=>x[1]), top=a.filter(([k])=>CONTACT.includes(k)), more=a.filter(([k])=>!CONTACT.includes(k)&&k!=="All policies");
   return `<h2>Visit us</h2><div class="card info">${top.map(([k,v])=>`<p>${link(k,v)}</p>`).join("")}</div>
 <h2>Good to know</h2><div class="card info">${more.map(([k,v])=>`<details><summary>${esc(k)}</summary><p>${esc(v)}</p></details>`).join("")}${INFO["All policies"]?`<p class="all">${link("All policies",INFO["All policies"])}</p>`:""}</div>`};
-const doneCount=()=>{const all=Object.entries(SKILLS[gear+"|"+lvl]||{}).flatMap(([t,a])=>a.map(s=>[gear,lvl,t,[].concat(s)[0],"me"].join("|")));
-  return [all.filter(k=>checks[k]).length,all.length]};
-function progress(){const el=document.getElementById("progress");if(!el)return;const [n,of]=doneCount();
-  el.innerHTML=of?`<p>${n===of?`All ${of} skills done. Amazing work!`:`${n} of ${of} skills done`}</p><progress max="${of}" value="${n}" aria-label="Skills done"></progress>`:""}
+const doneCount=()=>{const all=allSkills().filter(k=>k.startsWith(gear+"|"+lvl+"|"));
+  return [all.filter(k=>marks("done")[k]).length,all.length]};
+function progress(){const el=document.getElementById("progress");if(!el||!(viewing||acct.user))return;const [n,of]=doneCount();
+  el.innerHTML=of?`<p>${n===of?`All ${of} skills done.${viewing?"":" Amazing work!"}`:`${n} of ${of} skills done`}</p><progress max="${of}" value="${n}" aria-label="Skills done"></progress>`:""}
 function skillList(){
   const sections=SKILLS[gear+"|"+lvl];
   if(!sections)return `<div class="card"><p>Coming soon</p></div>`;
   return Object.entries(sections).map(([title,skills])=>`<div class="card"><h3>${esc(title)}</h3>`+skills.map(s=>{
     const [skill,video]=[].concat(s), k=[gear,lvl,title,skill].join("|");
-    return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}<div class="row">${box(k+"|me","I’ve done it",false,skill)}${box(k+"|ok","Instructor approved",!coach,skill)}</div></div>`}).join("")+`</div>`).join("");
+    return `<div class="skill"><b>${esc(skill)}</b>${video?` <a href="${esc(video)}" target="_blank" rel="noopener">Watch video</a>`:""}${viewing||acct.user?`<div class="row">${box(k,"done",viewing?"Student’s done it":"I’ve done it",!!viewing,skill)}${box(k,"ok","Instructor approved",!viewing,skill)}</div>${hold(k,skill)}`:""}</div>`}).join("")+`</div>`).join("");
 }
+const field=(id,label,type,auto,extra="")=>`<label class="field" for="${id}">${label}<input id="${id}" type="${type}" autocomplete="${auto}" required ${extra}></label>`;
+const adult=`<label><input type="checkbox" id="adult" required>I’m 18 or older</label>`;
+const msg=`<p id="msg" role="status"></p>`;
+function accountPage(){
+  if(!acct.ready)return `<h2>Account</h2><div class="card"><p>Loading… If this doesn’t change, check your connection and refresh.</p></div>`;
+  if(!acct.user)return form==="signup"?`<h2>Create an account</h2><form class="card stack" data-form="signup">${field("name","Name","text","name",'maxlength="80"')}${field("email","Email","email","email")}${field("password","Password (8 characters or more)","password","new-password",'minlength="8"')}${adult}<p>We save your name, email and skill progress. Only you and your instructor can see them.</p>${msg}<button class="btn">Create account</button></form><p><button data-show="login">I already have an account</button></p>`
+    :form==="reset"?`<h2>Reset your password</h2><form class="card stack" data-form="reset">${field("email","Email","email","email")}${msg}<button class="btn">Email me a link</button></form><p><button data-show="login">Back to log in</button></p>`
+    :`<h2>Log in</h2><form class="card stack" data-form="login">${field("email","Email","email","email")}${field("password","Password","password","current-password")}${msg}<button class="btn">Log in</button></form><p class="row"><button data-show="signup">Create an account</button><button data-show="reset">Forgot password?</button></p>`;
+  const out=`<p><button data-do="logout">Log out</button></p>`;
+  if(acct.problem)return `<h2>Account</h2><div class="card"><p>We couldn’t load your account. Check your connection and refresh. If it keeps happening, tell your instructor.</p></div>${out}`;
+  if(acct.instructor)return `<h2>Students</h2><div id="students"><div class="card"><p>Loading students…</p></div></div>${out}`;
+  if(acct.profile===undefined||acct.signingUp)return `<h2>Account</h2><div class="card"><p>Loading…</p></div>${out}`;
+  const verify=acct.unverified?`<div class="card stack"><h3>Confirm your email</h3><p>To unlock the Students tab, open the email we sent to ${esc(acct.user.email)} and tap the link. Check your spam folder too.</p>${msg}<div class="row"><button class="btn" data-do="verified">I’ve tapped the link</button><button data-do="resend">Send it again</button></div></div>`:"";
+  if(!acct.profile)return `<h2>Finish signing up</h2>${verify}<form class="card stack" data-form="finish">${field("name","Name","text","name",'maxlength="80"')}${adult}${verify?"":msg}<button class="btn">Save</button></form>${out}`;
+  return `<h2>Account</h2>${verify}<div class="card"><h3>${esc(acct.profile.name)}</h3><p>${esc(acct.user.email)}</p><p>${count(acct.done)} ${count(acct.done)===1?"skill":"skills"} done, ${count(acct.ok)} approved</p><a class="btn" href="#skills">Go to my skills</a></div>
+<div class="card info"><details><summary>Change name</summary><form class="stack" data-form="rename">${field("name","Name","text","name",`maxlength="80" value="${esc(acct.profile.name)}"`)}<button class="btn">Save</button></form></details>
+${acct.unverified?"":`<details><summary>Delete my account</summary><form class="stack" data-form="delete"><p>This permanently deletes your name, email and all your check marks.</p>${field("password","Enter your password to confirm","password","current-password")}<button>Delete my account</button></form></details>`}${verify?"":msg}</div>${out}`;
+}
+async function showStudents(){
+  const el=document.getElementById("students");if(!el)return;
+  try{students=await zeta.listStudents()}catch(e){el.innerHTML=`<div class="card"><p>Couldn’t load students. Check your connection and refresh.</p></div>`;return}
+  el.innerHTML=students.length?`<label class="field" for="find">Find a student<input id="find" type="search" autocomplete="off"></label><div class="people">${students.map((s,i)=>{const n=toReview(s).length;
+    return `<button data-student="${i}"><b>${esc(s.name)}</b><span>${esc(s.email)}</span><span>${count(s.done)} done, ${count(s.ok)} approved</span>${n?`<em>${n} to review</em>`:""}</button>`}).join("")}</div>`:`<div class="card"><p>No students have signed up yet.</p></div>`;
+}
+function studentBanner(){const wait=toReview(viewing);
+  return `<h2>${esc(viewing.name)}</h2><p><button data-do="back">Back to all students</button></p><div class="card" id="review"><h3>To review (${wait.length})</h3>${wait.length?wait.map(k=>{const [g,l,section,skill]=k.split("|");
+    return `<div class="skill"><b>${esc(skill)}</b> <span class="where">${esc(g)}${+l?" "+l:""}, ${esc(section)}</span><div class="row">${box(k,"ok","Instructor approved",false,skill)}</div></div>`}).join(""):"<p>Nothing is waiting for approval.</p>"}</div><h2>All skills</h2>`}
+function syncBoxes(){document.querySelectorAll("[data-check]").forEach(b=>{b.checked=!!marks(b.dataset.type)[b.dataset.check]});syncHolds();progress()}
+// Redraw when a student checks off something new; otherwise leave the page as it is.
+function studentChanged(){const shown=new Set([...document.querySelectorAll("#review [data-check]")].map(b=>b.dataset.check));
+  if(document.getElementById("review")&&toReview(viewing).some(k=>!shown.has(k)))render();else syncBoxes()}
+function accountChanged(){if(acct.user)form="login";document.getElementById("acctnav").textContent=acct.instructor?"Students":acct.user?"Account":"Log in";render()}
+const ERRORS={"auth/invalid-credential":"That email or password isn’t right.","auth/wrong-password":"That password isn’t right.","auth/user-not-found":"That email or password isn’t right.","auth/email-already-in-use":"There’s already an account with that email. Try logging in.","auth/invalid-email":"Check the email address and try again.","auth/weak-password":"Choose a longer password.","auth/password-does-not-meet-requirements":"Choose a stronger password.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"Couldn’t connect. Check your internet and try again."};
+const say=t=>{const m=document.getElementById("msg");if(m)m.textContent=t};
+async function attempt(work,button,done){
+  if(button)button.disabled=true;say("");
+  try{const t=await work();if(done)say(done);else if(typeof t==="string")say(t)}
+  catch(e){say(ERRORS[e.code]||"Something went wrong. Please try again."+(e.code?" ("+e.code+")":""))}
+  if(button)button.disabled=false}
 const pages={
-home:()=>`<section class="hero"><img src="images/studio.jpg" alt="The Zeta studio, with lollipop lyras, silks and slings hanging over a wood floor"><div>${name?`<p>Hi, ${esc(name)}!</p>`:""}<h2>Take flight at Zeta</h2><a class="btn" href="#book">Book a class</a></div></section>`+
+home:()=>`<section class="hero"><img src="images/studio.jpg" alt="The Zeta studio, with lollipop lyras, silks and slings hanging over a wood floor"><div>${acct.profile?`<p>Hi, ${esc(acct.profile.name)}!</p>`:""}<h2>Take flight at Zeta</h2><a class="btn" href="#book">Book a class</a></div></section>`+
 (EVENTS.length?`<h2>Upcoming events</h2>${events()}`:"")+
 (REVIEW_URL?`<div class="card review"><div class="stars" aria-hidden="true">★★★★★</div><h3>Love flying with us?</h3><p>Share your experience and help new students find Zeta.</p><a class="btn" href="${REVIEW_URL}" target="_blank" rel="noopener">Leave a Google review</a></div>`:"")+
 `<div class="card welcome"><img src="images/front-desk.jpg" alt="The Zeta front desk"><div><h3>${NEW_HERE[0]}</h3><p>${NEW_HERE[1]}</p><a class="btn" href="#book">Book now</a></div></div>`+
-(NEWS.length?`<h2>Announcements</h2>${news()}`:"")+info()+
-(name?`<p class="rename"><button data-rename="1">Change name</button></p>`:`<h2>What’s your name?</h2><form class="row"><input type="text" id="nm" aria-label="Your first name" required><button class="btn">Save name</button></form>`),
-skills:()=>`<h2>Skills</h2><div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
-(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${(LEVELS[gear]||[1,2,3]).map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?"<p></p>"+skillList():"")+
-(INSTRUCTOR_MODE?`<p><button data-coach="1" aria-pressed="${coach}">Preview instructor mode</button></p>`:""),
-book:()=>""};
+(NEWS.length?`<h2>Announcements</h2>${news()}`:"")+info(),
+skills:()=>(viewing?studentBanner():`<h2>Skills</h2>${acct.ready&&!acct.user?`<div class="card"><p>Log in to check off skills and see what your instructor has approved.</p><a class="btn" href="#account">Log in or sign up</a></div>`:""}`)+`<div class="row">${GEAR.map(g=>`<button data-gear="${g}" aria-pressed="${g===gear}">${g}</button>`).join("")}</div>`+
+(NO_LEVELS.includes(gear)?"<p></p>":`<p><select id="lvl" aria-label="Level"><option value="0">Choose a level</option>${(LEVELS[gear]||[1,2,3]).map(l=>`<option value="${l}" ${l===lvl?"selected":""}>Level ${l}</option>`).join("")}</select></p>`)+(PHOTOS[gear]?`<img class="photo" src="${PHOTOS[gear][0]}" alt="${PHOTOS[gear][1]}" style="object-position:${PHOTOS[gear][2]||"50% 50%"}">`:"")+(lvl?`<h2>${gear}, level ${lvl}</h2><div id="progress"></div>`+skillList():NO_LEVELS.includes(gear)?`<div id="progress" class="gap"></div>`+skillList():""),
+book:()=>"",
+account:()=>accountPage()};
 const page=()=>pages[location.hash.slice(1)]?location.hash.slice(1):"home";
-function render(){const p=page();view.innerHTML=pages[p]();progress();
+function render(){const p=page();view.innerHTML=pages[p]();syncHolds();progress();
 document.body.classList.toggle("booking",p==="book");document.getElementById("booking").classList.toggle("away",p!=="book");
-document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));}
-view.addEventListener("submit",e=>{e.preventDefault();name=document.getElementById("nm").value.trim();save("zeta-name",name);render()});
-view.addEventListener("click",e=>{const d=e.target.dataset;if(d.gear){gear=d.gear;lvl=0}else if(d.coach)coach=!coach;else if(d.rename)name="";else return;render()});
-view.addEventListener("change",e=>{if(e.target.id==="lvl"){lvl=+e.target.value;render();return}const k=e.target.dataset.check;if(k){checks[k]=e.target.checked;save("zeta-checks",checks);progress()}});
-addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+if(p==="account"&&acct.instructor)showStudents();}
+function toast(){const t=document.getElementById("toast");t.textContent="That didn’t save. Check your connection and try again.";t.hidden=false;setTimeout(()=>{t.hidden=true},5000)}
+function saveTime(el,k,t,note){const id="time|"+k,old=best(k),set=v=>{if(v)acct.done[id]=v;else delete acct.done[id];syncHolds()};
+  set(t);el.querySelector(".note").textContent=note;
+  zeta.setDone(id,t).catch(()=>{set(old);el.querySelector(".note").textContent="";toast()})}
+view.addEventListener("submit",e=>{e.preventDefault();
+  const v=id=>e.target.querySelector("#"+id)?.value.trim(), pw=()=>e.target.querySelector("#password").value, b=e.target.querySelector("button");
+  const what=e.target.dataset.form;
+  if(what==="login")attempt(()=>zeta.logIn(v("email"),pw()),b);
+  if(what==="signup")attempt(()=>zeta.signUp(v("name"),v("email"),pw()),b);
+  if(what==="reset")attempt(()=>zeta.resetPassword(v("email")),b,"If that email has an account, a reset link is on its way. Check your spam folder too.");
+  if(what==="finish")attempt(()=>zeta.finishSignUp(v("name")),b);
+  if(what==="rename"&&v("name"))attempt(()=>zeta.rename(v("name")),b,"Name saved.");
+  if(what==="hold"){const el=e.target.closest("[data-hold]"),k=el.dataset.hold,i=e.target.querySelector("input"),t=Math.round(+i.value),old=best(k);
+    if(old&&t<=old){el.querySelector(".note").textContent=`Nice work! Your best is still ${duration(old)}.`;i.value="";return}
+    saveTime(el,k,t,old?`New best! You beat ${duration(old)}.`:"First time saved!");i.value=""}
+  if(what==="delete")attempt(()=>zeta.deleteAccount(pw()),b)});
+view.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.gear){gear=d.gear;lvl=0;render()}
+  if(d.show){form=d.show;render()}
+  if(d.student){viewing=students[d.student];gear="Silks";lvl=0;zeta.watchStudent(viewing);location.hash="skills"}
+  if(d.do==="cleartime"){const el=b.closest("[data-hold]");saveTime(el,el.dataset.hold,0,"Time cleared.")}
+  if(d.do==="back")location.hash="account";
+  if(d.do==="logout")attempt(()=>zeta.logOut(),b);
+  if(d.do==="resend")attempt(()=>zeta.sendVerification(),b,"Sent. Check your email.");
+  if(d.do==="verified")attempt(async()=>await zeta.checkVerified()?"":"It’s not confirmed yet. Tap the link in the email, then try again.",b)});
+view.addEventListener("input",e=>{if(e.target.id!=="find")return;const q=e.target.value.trim().toLowerCase();
+  view.querySelectorAll("[data-student]").forEach(b=>{const s=students[b.dataset.student];b.hidden=!(s.name+" "+s.email).toLowerCase().includes(q)})});
+view.addEventListener("change",e=>{if(e.target.id==="lvl"){lvl=+e.target.value;render();return}
+  const {check:k,type}=e.target.dataset;if(!k)return;const on=e.target.checked, mine=marks(type);
+  if(on)mine[k]=true;else delete mine[k];syncBoxes();
+  (type==="ok"?zeta.setApproved(viewing.uid,k,on):zeta.setDone(k,on)).catch(()=>{if(on)delete mine[k];else mine[k]=true;syncBoxes();
+    toast()})});
+addEventListener("hashchange",()=>{if(viewing&&page()!=="skills"){viewing=null;zeta.stopWatching()}render();scrollTo(0,0)});
 render();
 </script>
+<script type="module" src="account.js"></script>
 </body>
 </html>
